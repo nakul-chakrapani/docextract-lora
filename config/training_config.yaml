@@ -1,0 +1,90 @@
+# =============================================================================
+# DocExtract-LoRA Training Configuration
+# =============================================================================
+# All hyperparameters in one place. Override via CLI args or modify this file.
+
+# Model Configuration
+model:
+  name: "mistralai/Mistral-7B-Instruct-v0.3"
+  # Alternative: "meta-llama/Meta-Llama-3.1-8B-Instruct"
+  max_seq_length: 1024
+  dtype: "float16"  # base dtype before quantization
+
+# Quantization (QLoRA)
+quantization:
+  enabled: true
+  bits: 4
+  quant_type: "nf4"              # NormalFloat4 — better than FP4 for LLMs
+  double_quant: true             # Nested quantization for additional memory savings
+  compute_dtype: "bfloat16"      # Computation dtype for quantized layers
+
+# LoRA Configuration
+lora:
+  r: 16                          # Rank — 8 underfit, 32 marginal gains
+  alpha: 32                      # Scaling factor — 2x rank is standard heuristic
+  dropout: 0.05                  # Light regularization
+  target_modules:                # Which layers to adapt
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+  bias: "none"                   # No bias adaptation needed
+  task_type: "CAUSAL_LM"
+
+# Dataset Configuration
+dataset:
+  name: "naver-clova-ix/cord-v2"
+  train_split: "train"
+  val_split: "validation"
+  test_split: "test"
+  max_train_samples: null        # null = use all; set int for debugging
+  max_val_samples: 200
+  max_test_samples: 200
+
+# Training Hyperparameters
+training:
+  output_dir: "outputs"
+  num_epochs: 3
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 4  # Effective batch size = 16
+  learning_rate: 2.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.03
+  lr_scheduler_type: "cosine"
+  max_grad_norm: 0.3              # Gradient clipping
+
+  # Logging & Saving
+  logging_steps: 10
+  eval_steps: 50
+  save_steps: 50
+  save_total_limit: 3
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+
+  # Mixed Precision
+  fp16: false
+  bf16: true                     # Use bf16 if GPU supports it (A100, H100, 4090)
+
+  # Reproducibility
+  seed: 42
+  data_seed: 42
+
+# Weights & Biases
+wandb:
+  enabled: true
+  project: "docextract-lora"
+  run_name: null                 # Auto-generated if null
+  tags:
+    - "qlora"
+    - "document-extraction"
+    - "cord-v2"
+
+# Evaluation
+evaluation:
+  num_samples: 200
+  temperature: 0.1               # Low temp for structured extraction
+  max_new_tokens: 512
+  do_sample: false               # Greedy decoding for deterministic eval
+  batch_size: 8

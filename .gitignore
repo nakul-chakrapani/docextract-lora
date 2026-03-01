@@ -1,0 +1,40 @@
+# Model outputs and checkpoints
+outputs/
+results/
+*.bin
+*.safetensors
+*.pt
+
+# Data
+data/
+*.cache
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.eggs/
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# W&B
+wandb/
+
+# Logs
+*.log
